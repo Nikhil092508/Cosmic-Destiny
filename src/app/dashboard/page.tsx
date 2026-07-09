@@ -18,6 +18,7 @@ import Link from "next/link";
 import StarField from "@/components/StarField";
 import KundaliChart from "@/components/KundaliChart";
 import { useRouter } from "next/navigation";
+import { getTranslations } from "@/lib/i18n";
 
 /* =========================================================
    TYPE DEFINITIONS
@@ -107,6 +108,7 @@ interface Analysis {
 interface UserData {
   fullName: string;
   gender: string;
+  language: string;
   birthDate: string;
   birthTime: string;
   birthCity: string;
@@ -117,15 +119,6 @@ interface UserData {
 /* =========================================================
    TAB DEFINITIONS
    ========================================================= */
-const getTabs = (ui?: Analysis["ui"]) => [
-  { id: "overview", label: ui?.tabOverview || "Overview", icon: Compass },
-  { id: "career", label: ui?.tabCareer || "Career & Karma", icon: Briefcase },
-  { id: "love", label: ui?.tabLove || "Love & Union", icon: Heart },
-  { id: "health", label: ui?.tabHealth || "Health & Vitality", icon: Activity },
-  { id: "wealth", label: ui?.tabWealth || "Wealth / Artha", icon: Coins },
-  { id: "mahadasha", label: ui?.tabMahadasha || "Mahadasha", icon: Clock },
-  { id: "remedies", label: ui?.tabRemedies || "Remedies", icon: Gem },
-];
 
 /* =========================================================
    HELPER COMPONENTS
@@ -181,6 +174,18 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState("overview");
   const router = useRouter();
 
+  const t = getTranslations(userData?.language || "English");
+
+  const tabs = [
+    { id: "overview", label: t.tabOverview, icon: Compass },
+    { id: "career", label: t.tabCareer, icon: Briefcase },
+    { id: "love", label: t.tabLove, icon: Heart },
+    { id: "health", label: t.tabHealth, icon: Activity },
+    { id: "wealth", label: t.tabWealth, icon: Coins },
+    { id: "mahadasha", label: t.tabMahadasha, icon: Clock },
+    { id: "remedies", label: t.tabRemedies, icon: Gem },
+  ];
+
   useEffect(() => {
     const storedAnalysis = sessionStorage.getItem("cosmicAnalysis");
     const storedUser = sessionStorage.getItem("cosmicUserData");
@@ -228,20 +233,20 @@ export default function DashboardPage() {
             exit={{ opacity: 0 }}
           >
             {/* Overview summary */}
-            <SectionCard title="Cosmic Overview">
+            <SectionCard title={t.cosmicOverview}>
               <p>{analysis.overview}</p>
             </SectionCard>
 
             {/* Quick stats */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-              <StatBadge label={analysis.ui?.lblAscendant || "Ascendant"} value={analysis.ascendant.sign.split(" ")[0]} />
-              <StatBadge label={analysis.ui?.lblMoonSign || "Moon Sign"} value={analysis.moonSign.sign.split(" ")[0]} />
-              <StatBadge label={analysis.ui?.lblNakshatra || "Nakshatra"} value={analysis.nakshatra.name} />
+              <StatBadge label={t.ascendant} value={analysis.ascendant.sign.split(" ")[0]} />
+              <StatBadge label={t.moonSign} value={analysis.moonSign.sign.split(" ")[0]} />
+              <StatBadge label={t.nakshatra} value={analysis.nakshatra.name} />
               <StatBadge label="Pada" value={String(analysis.nakshatra.pada)} />
             </div>
 
             {/* Kundali Chart */}
-            <SectionCard title="Lagna Chart (Rasi)">
+            <SectionCard title={t.lagnaChart}>
               <div className="max-w-sm mx-auto">
                 <KundaliChart
                   planets={planetMap}
@@ -253,13 +258,13 @@ export default function DashboardPage() {
 
             {/* Foundation */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <SectionCard title={analysis.ui?.lblAscendant || "Ascendant / Lagna"}>
+              <SectionCard title={t.ascendant}>
                 <p>{analysis.ascendant.description}</p>
               </SectionCard>
-              <SectionCard title={analysis.ui?.lblMoonSign || "Moon Sign"}>
+              <SectionCard title={t.moonSign}>
                 <p>{analysis.moonSign.description}</p>
               </SectionCard>
-              <SectionCard title={analysis.ui?.lblNakshatra || "Nakshatra"}>
+              <SectionCard title={t.nakshatra}>
                 <p>
                   <span className="text-royal-gold font-medium">
                     {analysis.nakshatra.name}
@@ -271,12 +276,12 @@ export default function DashboardPage() {
                 </p>
                 <p className="mt-2">{analysis.nakshatra.description}</p>
               </SectionCard>
-              <SectionCard title="Soul Purpose">
+              <SectionCard title={t.soulPurpose}>
                 <p>{analysis.soulPurpose}</p>
               </SectionCard>
             </div>
 
-            <SectionCard title="Karmic Blueprint" accent="#a78bfa">
+            <SectionCard title={t.karmicBlueprint} accent="#a78bfa">
               <p>{analysis.karmicBlueprint}</p>
             </SectionCard>
           </motion.div>
@@ -290,24 +295,24 @@ export default function DashboardPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <SectionCard title="10th House — Career & Public Life" accent="#fbbf24">
+            <SectionCard title={t.tenthHouse} accent="#fbbf24">
               <p>{analysis.career.tenthHouse}</p>
             </SectionCard>
-            <SectionCard title="Saturn Placement" accent="#6b7280">
+            <SectionCard title={t.saturnPlacement} accent="#6b7280">
               <p>{analysis.career.saturnPlacement}</p>
             </SectionCard>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <SectionCard title="Leadership Potential" accent="#38bdf8">
+              <SectionCard title={t.leadershipPotential} accent="#38bdf8">
                 <p>{analysis.career.leadership}</p>
               </SectionCard>
-              <SectionCard title="Entrepreneurship" accent="#4ade80">
+              <SectionCard title={t.entrepreneurship} accent="#4ade80">
                 <p>{analysis.career.entrepreneurship}</p>
               </SectionCard>
             </div>
-            <SectionCard title="Tech & Innovation Alignment" accent="#67e8f9">
+            <SectionCard title={t.techAlignment} accent="#67e8f9">
               <p>{analysis.career.techAlignment}</p>
             </SectionCard>
-            <SectionCard title="Career Turning Points" accent="#d4a843">
+            <SectionCard title={t.careerTurningPoints} accent="#d4a843">
               <p>{analysis.career.turningPoints}</p>
             </SectionCard>
           </motion.div>
@@ -321,21 +326,21 @@ export default function DashboardPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <SectionCard title="7th House — Partnerships" accent="#f472b6">
+            <SectionCard title={t.seventhHouse} accent="#f472b6">
               <p>{analysis.love.seventhHouse}</p>
             </SectionCard>
-            <SectionCard title="Venus Analysis" accent="#f472b6">
+            <SectionCard title={t.venusAnalysis} accent="#f472b6">
               <p>{analysis.love.venusAnalysis}</p>
             </SectionCard>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <SectionCard title="Relationship Karma" accent="#a78bfa">
+              <SectionCard title={t.relationshipKarma} accent="#a78bfa">
                 <p>{analysis.love.relationshipKarma}</p>
               </SectionCard>
-              <SectionCard title="Emotional Patterns" accent="#fb923c">
+              <SectionCard title={t.emotionalPatterns} accent="#fb923c">
                 <p>{analysis.love.emotionalPatterns}</p>
               </SectionCard>
             </div>
-            <SectionCard title="Marriage Tendencies" accent="#f472b6">
+            <SectionCard title={t.marriageTendencies} accent="#f472b6">
               <p>{analysis.love.marriageTendencies}</p>
             </SectionCard>
           </motion.div>
@@ -349,16 +354,16 @@ export default function DashboardPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <SectionCard title="Mental Energy & Cognition" accent="#4ade80">
+            <SectionCard title={t.mentalEnergy} accent="#4ade80">
               <p>{analysis.health.mentalEnergy}</p>
             </SectionCard>
-            <SectionCard title="Stress Indicators" accent="#ef4444">
+            <SectionCard title={t.stressIndicators} accent="#ef4444">
               <p>{analysis.health.stressIndicators}</p>
             </SectionCard>
-            <SectionCard title="Lifestyle Advice" accent="#38bdf8">
+            <SectionCard title={t.lifestyleAdvice} accent="#38bdf8">
               <p>{analysis.health.lifestyleAdvice}</p>
             </SectionCard>
-            <SectionCard title="Emotional Balance" accent="#a78bfa">
+            <SectionCard title={t.emotionalBalance} accent="#a78bfa">
               <p>{analysis.health.emotionalBalance}</p>
             </SectionCard>
           </motion.div>
@@ -372,16 +377,16 @@ export default function DashboardPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <SectionCard title="2nd House — Accumulated Wealth" accent="#fbbf24">
+            <SectionCard title={t.secondHouse} accent="#fbbf24">
               <p>{analysis.wealth.secondHouse}</p>
             </SectionCard>
-            <SectionCard title="11th House — Gains & Income" accent="#fbbf24">
+            <SectionCard title={t.eleventhHouse} accent="#fbbf24">
               <p>{analysis.wealth.eleventhHouse}</p>
             </SectionCard>
-            <SectionCard title="Financial Patterns" accent="#d4a843">
+            <SectionCard title={t.financialPatterns} accent="#d4a843">
               <p>{analysis.wealth.financialPatterns}</p>
             </SectionCard>
-            <SectionCard title="Wealth Accumulation Style" accent="#4ade80">
+            <SectionCard title={t.wealthStyle} accent="#4ade80">
               <p>{analysis.wealth.wealthStyle}</p>
             </SectionCard>
           </motion.div>
@@ -399,7 +404,7 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
               <div className="glass-card p-5">
                 <div className="text-xs text-cosmic-white/40 mb-1">
-                  Current Mahadasha
+                  {t.currentMahadasha}
                 </div>
                 <div className="text-sm font-semibold text-royal-gold">
                   {analysis.mahadasha.currentDasha}
@@ -407,7 +412,7 @@ export default function DashboardPage() {
               </div>
               <div className="glass-card p-5">
                 <div className="text-xs text-cosmic-white/40 mb-1">
-                  Current Antardasha
+                  {t.currentAntardasha}
                 </div>
                 <div className="text-sm font-semibold text-accent-cyan">
                   {analysis.mahadasha.currentAntardasha}
@@ -416,7 +421,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Timeline */}
-            <SectionCard title="Mahadasha Timeline" accent="#a78bfa">
+            <SectionCard title={t.mahadashaTimeline} accent="#a78bfa">
               <div className="space-y-4">
                 {analysis.mahadasha.timeline.map((entry, i) => (
                   <div
@@ -453,7 +458,7 @@ export default function DashboardPage() {
                         </span>
                         {entry.status === "current" && (
                           <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-royal-gold/15 text-royal-gold font-semibold">
-                            Active
+                            {t.active}
                           </span>
                         )}
                       </div>
@@ -466,11 +471,11 @@ export default function DashboardPage() {
               </div>
             </SectionCard>
 
-            <SectionCard title="24-Month Forecast" accent="#38bdf8">
+            <SectionCard title={t.forecast24} accent="#38bdf8">
               <p>{analysis.mahadasha.forecast24Months}</p>
             </SectionCard>
 
-            <SectionCard title="Karmic Transitions" accent="#a78bfa">
+            <SectionCard title={t.karmicTransitions} accent="#a78bfa">
               <p>{analysis.mahadasha.karmicTransitions}</p>
             </SectionCard>
           </motion.div>
@@ -485,7 +490,7 @@ export default function DashboardPage() {
             exit={{ opacity: 0 }}
           >
             {/* Mantras */}
-            <SectionCard title="Sacred Mantras" accent="#fbbf24">
+            <SectionCard title={t.sacredMantras} accent="#fbbf24">
               <div className="space-y-4">
                 {analysis.remedies.mantras.map((m, i) => (
                   <div
@@ -507,7 +512,7 @@ export default function DashboardPage() {
             </SectionCard>
 
             {/* Gemstones */}
-            <SectionCard title="Recommended Gemstones" accent="#67e8f9">
+            <SectionCard title={t.recommendedGemstones} accent="#67e8f9">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {analysis.remedies.gemstones.map((g, i) => (
                   <div
@@ -519,7 +524,7 @@ export default function DashboardPage() {
                       {g.stone}
                     </div>
                     <div className="text-xs text-cosmic-white/40">
-                      Planet: {g.planet}
+                      {t.planet}: {g.planet}
                     </div>
                     <div className="text-xs text-cosmic-white/50 mt-1">
                       {g.benefit}
@@ -530,7 +535,7 @@ export default function DashboardPage() {
             </SectionCard>
 
             {/* Behavioral */}
-            <SectionCard title="Behavioral Corrections" accent="#4ade80">
+            <SectionCard title={t.behavioralCorrections} accent="#4ade80">
               <ul className="space-y-2">
                 {analysis.remedies.behavioral.map((b, i) => (
                   <li key={i} className="flex items-start gap-2">
@@ -542,7 +547,7 @@ export default function DashboardPage() {
             </SectionCard>
 
             {/* Donations */}
-            <SectionCard title="Charitable Donations (Daan)" accent="#fb923c">
+            <SectionCard title={t.charitableDonations} accent="#fb923c">
               <ul className="space-y-2">
                 {analysis.remedies.donations.map((d, i) => (
                   <li key={i} className="flex items-start gap-2">
@@ -554,7 +559,7 @@ export default function DashboardPage() {
             </SectionCard>
 
             {/* Spiritual */}
-            <SectionCard title="Spiritual Practices (Sadhana)" accent="#a78bfa">
+            <SectionCard title={t.spiritualPractices} accent="#a78bfa">
               <ul className="space-y-2">
                 {analysis.remedies.spiritual.map((s, i) => (
                   <li key={i} className="flex items-start gap-2">
@@ -588,7 +593,7 @@ export default function DashboardPage() {
               <div className="min-w-0">
                 <h1 className="text-sm font-bold text-cosmic-white flex items-center gap-2 truncate">
                   <Sparkles className="w-4 h-4 text-royal-gold shrink-0" />
-                  <span className="truncate">{userData.fullName}&apos;s Destiny Dashboard</span>
+                  <span className="truncate">{userData.fullName} — {t.destinyDashboard}</span>
                 </h1>
                 <p className="text-xs text-cosmic-white/35 truncate">
                   {userData.birthDate} • {userData.birthCity}
@@ -599,7 +604,7 @@ export default function DashboardPage() {
             </div>
             <button className="btn-cosmic-outline text-xs py-2 px-4 hidden sm:flex items-center gap-1.5">
               <Download className="w-3.5 h-3.5" />
-              Export PDF
+              {t.exportPdf}
             </button>
           </div>
         </div>
@@ -608,7 +613,7 @@ export default function DashboardPage() {
         <div className="sticky top-[72px] z-30 bg-midnight/80 backdrop-blur-md border-b border-glass-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="flex gap-1 overflow-x-auto py-3 scrollbar-none">
-              {getTabs(analysis.ui).map((tab) => {
+              {tabs.map((tab) => {
                 const Icon = tab.icon;
                 return (
                   <button

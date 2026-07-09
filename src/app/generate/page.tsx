@@ -18,6 +18,7 @@ import {
 import { useRouter } from "next/navigation";
 import StarField from "@/components/StarField";
 import Navbar from "@/components/Navbar";
+import { getTranslations, SUPPORTED_LANGUAGES } from "@/lib/i18n";
 
 interface FormData {
   fullName: string;
@@ -53,19 +54,21 @@ const initialFormData: FormData = {
   careerGoals: "",
 };
 
-const steps = [
-  { title: "Personal Identity", icon: User, desc: "Tell us who you are" },
-  { title: "Birth Details", icon: Calendar, desc: "Your cosmic coordinates" },
-  { title: "Birth Location", icon: MapPin, desc: "Where your journey began" },
-  { title: "Life Context", icon: Target, desc: "Optional: Focus your reading" },
-];
-
 export default function GeneratePage() {
   const [step, setStep] = useState(0);
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
+
+  const t = getTranslations(formData.language);
+
+  const steps = [
+    { title: t.stepPersonal, icon: User, desc: t.stepPersonalDesc },
+    { title: t.stepBirth, icon: Calendar, desc: t.stepBirthDesc },
+    { title: t.stepLocation, icon: MapPin, desc: t.stepLocationDesc },
+    { title: t.stepContext, icon: Target, desc: t.stepContextDesc },
+  ];
 
   const update = (key: keyof FormData, value: string | boolean) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
@@ -127,11 +130,11 @@ export default function GeneratePage() {
             className="text-center mb-10"
           >
             <h1 className="text-3xl sm:text-4xl font-bold mb-3">
-              <span className="text-gold-gradient">Generate</span>{" "}
+              <span className="text-gold-gradient">{t.generateTitle}</span>{" "}
               <span className="text-cosmic-white">Your Cosmic Blueprint</span>
             </h1>
             <p className="text-sm text-cosmic-white/45">
-              Enter your sacred birth coordinates to unlock your destiny map.
+              {t.generateSubtitle}
             </p>
           </motion.div>
 
@@ -194,48 +197,52 @@ export default function GeneratePage() {
                 <div className="space-y-5">
                   <div>
                     <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
-                      Full Name <span className="text-royal-gold">*</span>
+                      {t.fullName} <span className="text-royal-gold">*</span>
                     </label>
                     <input
                       type="text"
                       className="input-cosmic"
-                      placeholder="Enter your full name"
+                      placeholder={t.fullName}
                       value={formData.fullName}
                       onChange={(e) => update("fullName", e.target.value)}
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
-                      Gender <span className="text-royal-gold">*</span>
+                      {t.gender} <span className="text-royal-gold">*</span>
                     </label>
                     <div className="grid grid-cols-3 gap-3">
-                      {["Male", "Female", "Other"].map((g) => (
+                      {[
+                        { value: "Male", label: t.male },
+                        { value: "Female", label: t.female },
+                        { value: "Other", label: t.other },
+                      ].map((g) => (
                         <button
-                          key={g}
-                          onClick={() => update("gender", g)}
+                          key={g.value}
+                          onClick={() => update("gender", g.value)}
                           className={`py-3 rounded-xl text-sm font-medium transition-all border ${
-                            formData.gender === g
+                            formData.gender === g.value
                               ? "border-royal-gold/50 bg-royal-gold/10 text-royal-gold"
                               : "border-glass-border bg-transparent text-cosmic-white/50 hover:border-royal-gold/30"
                           }`}
                         >
-                          {g}
+                          {g.label}
                         </button>
                       ))}
                     </div>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
-                      Preferred Language <span className="text-royal-gold">*</span>
+                      {t.preferredLanguage} <span className="text-royal-gold">*</span>
                     </label>
                     <select
                       className="input-cosmic appearance-none cursor-pointer"
                       value={formData.language}
                       onChange={(e) => update("language", e.target.value)}
                     >
-                      {["English", "Hindi", "Marathi", "Gujarati", "Tamil", "Telugu", "Bengali", "Spanish", "French", "German"].map((lang) => (
-                        <option key={lang} value={lang} className="bg-midnight text-cosmic-white">
-                          {lang}
+                      {SUPPORTED_LANGUAGES.map((lang) => (
+                        <option key={lang.code} value={lang.code} className="bg-midnight text-cosmic-white">
+                          {lang.nativeName}
                         </option>
                       ))}
                     </select>
@@ -248,7 +255,7 @@ export default function GeneratePage() {
                   <div>
                     <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
                       <Calendar className="inline w-4 h-4 mr-1.5 text-royal-gold/70" />
-                      Birth Date <span className="text-royal-gold">*</span>
+                      {t.birthDate} <span className="text-royal-gold">*</span>
                     </label>
                     <input
                       type="date"
@@ -260,7 +267,7 @@ export default function GeneratePage() {
                   <div>
                     <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
                       <Clock className="inline w-4 h-4 mr-1.5 text-royal-gold/70" />
-                      Exact Birth Time{" "}
+                      {t.birthTime}{" "}
                       {!formData.noExactTime && (
                         <span className="text-royal-gold">*</span>
                       )}
@@ -272,17 +279,17 @@ export default function GeneratePage() {
                       onChange={(e) => update("birthTime", e.target.value)}
                       disabled={formData.noExactTime}
                     />
-                    <label className="flex items-center gap-2 mt-3 cursor-pointer">
+                    <label className="flex items-center gap-2 mt-3 cursor-pointer group">
                       <input
                         type="checkbox"
                         checked={formData.noExactTime}
                         onChange={(e) =>
                           update("noExactTime", e.target.checked)
                         }
-                        className="w-4 h-4 rounded border-glass-border bg-sapphire accent-royal-gold"
+                        className="w-4 h-4 rounded border-glass-border bg-transparent accent-royal-gold"
                       />
-                      <span className="text-xs text-cosmic-white/40">
-                        I don&apos;t know my exact birth time — use broader life-pattern analysis
+                      <span className="text-xs text-cosmic-white/40 group-hover:text-cosmic-white/60 transition-colors">
+                        {t.noExactTime}
                       </span>
                     </label>
                   </div>
@@ -294,7 +301,7 @@ export default function GeneratePage() {
                   <div>
                     <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
                       <MapPin className="inline w-4 h-4 mr-1.5 text-royal-gold/70" />
-                      Birth City <span className="text-royal-gold">*</span>
+                      {t.birthCity} <span className="text-royal-gold">*</span>
                     </label>
                     <input
                       type="text"
@@ -306,7 +313,7 @@ export default function GeneratePage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
-                      State / Province
+                      {t.stateProvince}
                     </label>
                     <input
                       type="text"
@@ -318,7 +325,7 @@ export default function GeneratePage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
-                      Country <span className="text-royal-gold">*</span>
+                      {t.country} <span className="text-royal-gold">*</span>
                     </label>
                     <input
                       type="text"
@@ -334,12 +341,12 @@ export default function GeneratePage() {
               {step === 3 && (
                 <div className="space-y-5">
                   <p className="text-xs text-cosmic-white/35 -mt-2 mb-3">
-                    These fields are optional but help focus your reading.
+                    {t.optionalFields}
                   </p>
                   <div>
                     <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
                       <Briefcase className="inline w-4 h-4 mr-1.5 text-royal-gold/70" />
-                      Profession
+                      {t.profession}
                     </label>
                     <input
                       type="text"
@@ -352,21 +359,26 @@ export default function GeneratePage() {
                   <div>
                     <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
                       <Heart className="inline w-4 h-4 mr-1.5 text-royal-gold/70" />
-                      Relationship Status
+                      {t.relationshipStatus}
                     </label>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {["Single", "In Relationship", "Married", "Other"].map(
+                      {[
+                        { value: "Single", label: t.single },
+                        { value: "In Relationship", label: t.inRelationship },
+                        { value: "Married", label: t.married },
+                        { value: "Other", label: t.otherStatus },
+                      ].map(
                         (s) => (
                           <button
-                            key={s}
-                            onClick={() => update("relationshipStatus", s)}
+                            key={s.value}
+                            onClick={() => update("relationshipStatus", s.value)}
                             className={`py-2.5 rounded-lg text-xs font-medium transition-all border ${
-                              formData.relationshipStatus === s
+                              formData.relationshipStatus === s.value
                                 ? "border-royal-gold/50 bg-royal-gold/10 text-royal-gold"
                                 : "border-glass-border bg-transparent text-cosmic-white/50 hover:border-royal-gold/30"
                             }`}
                           >
-                            {s}
+                            {s.label}
                           </button>
                         )
                       )}
@@ -374,11 +386,11 @@ export default function GeneratePage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
-                      Main Life Concern
+                      {t.mainConcern}
                     </label>
                     <textarea
                       className="input-cosmic min-h-[80px] resize-none"
-                      placeholder="What area of life do you want the most guidance on?"
+                      placeholder={t.mainConcernPlaceholder}
                       value={formData.mainConcern}
                       onChange={(e) => update("mainConcern", e.target.value)}
                     />
@@ -386,7 +398,7 @@ export default function GeneratePage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
-                        Spiritual Goals
+                        {t.spiritualGoals}
                       </label>
                       <input
                         type="text"
@@ -400,7 +412,7 @@ export default function GeneratePage() {
                     </div>
                     <div>
                       <label className="block text-sm font-medium text-cosmic-white/70 mb-2">
-                        Career Goals
+                        {t.careerGoals}
                       </label>
                       <input
                         type="text"
@@ -430,7 +442,7 @@ export default function GeneratePage() {
               className="btn-cosmic-outline text-sm py-2.5 px-5 flex items-center justify-center sm:justify-start gap-2 disabled:opacity-30 disabled:cursor-not-allowed"
             >
               <ArrowLeft className="w-4 h-4" />
-              Back
+              {t.back}
             </button>
 
             {step < steps.length - 1 ? (
@@ -439,7 +451,7 @@ export default function GeneratePage() {
                 disabled={!canProceed()}
                 className="btn-cosmic text-sm py-3 px-6 flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                Continue
+                {t.continueBtn}
                 <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
@@ -451,12 +463,12 @@ export default function GeneratePage() {
                 {isGenerating ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                    <span>Generating Blueprint...</span>
+                    <span>{t.generatingBlueprint}</span>
                   </>
                 ) : (
                   <>
                     <Sparkles className="w-4 h-4 shrink-0" />
-                    <span>Generate Destiny Blueprint</span>
+                    <span>{t.generateDestiny}</span>
                   </>
                 )}
               </button>
